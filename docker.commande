@@ -1,0 +1,39 @@
+#!/bin/bash
+
+set -e
+
+echo "Installation de Docker sur Debian..."
+
+# 1. Met a jour les paquets existants
+apt update -y
+apt upgrade -y
+
+# 2. Installe les dependances necessaires
+apt install -y ca-certificates curl gnupg lsb-release
+
+# 3. Ajoute la cle GPG officielle de Docker
+mkdir -p /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+
+# 4. Ajoute le depot Docker dans les sources APT
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] \
+  https://download.docker.com/linux/debian $(lsb_release -cs) stable" \
+  > /etc/apt/sources.list.d/docker.list
+
+# 5. Met a jour la liste des paquets
+apt update -y
+
+# 6. Installe Docker Engine, CLI et containerd
+apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# 7. Active et demarre le service Docker
+systemctl enable docker
+systemctl start docker
+
+# 8. Verifie l'installation
+docker --version
+systemctl status docker --no-pager
+
+echo "Docker a ete installe et demarre avec succes."
+echo "Pour utiliser Docker sans sudo : usermod -aG docker \$USER && newgrp docker"
